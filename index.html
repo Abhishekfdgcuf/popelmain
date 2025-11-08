@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popel - Blog Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>Popel</h1>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#blogs">Blogs</a></li>
+                        <li><a href="#admin" id="adminLink" style="display: none;">Admin</a></li>
+                        <li><a href="#about">About</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <button class="admin-toggle" id="adminToggle" onclick="showAdminLogin()" style="display: none;">
+                        ✏️ Manage
+                    </button>
+                    <button class="admin-toggle" id="loginButton" onclick="showAdminLogin()">
+                        🔐 Admin Login
+                    </button>
+                    <button class="admin-toggle logout" id="logoutButton" onclick="adminLogout()" style="display: none;">
+                        🚪 Logout
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2 class="hero-title">Welcome to Popel</h2>
+                    <p class="hero-description">
+                        A beautiful blog platform with built-in content management. 
+                        Create, edit, and publish your blog posts directly from your website.
+                    </p>
+                    <div class="hero-buttons">
+                        <button class="cta-button" onclick="scrollToBlogs()">
+                            Explore Blogs
+                        </button>
+                        <button class="cta-button secondary" id="startWritingButton" onclick="showAdminLogin()" style="display: none;">
+                            Start Writing
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Login Modal -->
+        <div class="login-modal" id="loginModal" style="display: none;">
+            <div class="login-card">
+                <div class="login-header">
+                    <h3>Admin Login</h3>
+                    <button class="close-btn" onclick="hideAdminLogin()">✕</button>
+                </div>
+                <form id="loginForm" onsubmit="adminLogin(event)">
+                    <div class="form-group">
+                        <label for="adminPassword">Password</label>
+                        <input type="password" id="adminPassword" required placeholder="Enter admin password">
+                    </div>
+                    <div class="login-actions">
+                        <button type="button" class="btn-secondary" onclick="hideAdminLogin()">Cancel</button>
+                        <button type="submit" class="btn-primary">Login</button>
+                    </div>
+                </form>
+                <div class="login-info">
+                    <p><strong>Default Password:</strong> <code>admin@popel123</code></p>
+                    <p><small>Change this in the JavaScript file for security</small></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blog Post Viewer Modal -->
+        <div class="blog-viewer-modal" id="blogViewerModal" style="display: none;">
+            <div class="blog-viewer-card">
+                <div class="blog-viewer-header">
+                    <button class="close-btn" onclick="closeBlogViewer()">✕</button>
+                </div>
+                <div class="blog-viewer-content">
+                    <div class="blog-viewer-image" id="blogViewerImage" style="display: none;">
+                        <img id="blogViewerImg" alt="Blog post image">
+                    </div>
+                    <div class="blog-viewer-text">
+                        <h1 id="blogViewerTitle"></h1>
+                        <div class="blog-viewer-meta">
+                            <span class="blog-viewer-author" id="blogViewerAuthor"></span>
+                            <span class="blog-viewer-date" id="blogViewerDate"></span>
+                        </div>
+                        <div class="blog-viewer-body" id="blogViewerBody"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Section -->
+        <section id="admin" class="admin-section" style="display: none;">
+            <div class="container">
+                <div class="admin-header">
+                    <h3>Blog Management</h3>
+                    <div class="admin-actions">
+                        <button class="btn-secondary" onclick="exportData()">📥 Export</button>
+                        <button class="btn-secondary" onclick="importData()">📤 Import</button>
+                        <button class="btn-primary" onclick="showAddForm()">➕ New Post</button>
+                    </div>
+                </div>
+
+                <!-- Blog Post Form -->
+                <div class="blog-form-container" id="blogFormContainer" style="display: none;">
+                    <div class="blog-form-card">
+                        <div class="form-header">
+                            <h4 id="formTitle">Create New Blog Post</h4>
+                            <button class="close-btn" onclick="hideAddForm()">✕</button>
+                        </div>
+                        <form id="blogForm" onsubmit="saveBlogPost(event)">
+                            <input type="hidden" id="editingId" value="">
+                            
+                            <div class="form-group">
+                                <label for="postTitle">Title *</label>
+                                <input type="text" id="postTitle" required placeholder="Enter blog post title">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="postAuthor">Author *</label>
+                                <input type="text" id="postAuthor" required placeholder="Author name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="postDate">Date *</label>
+                                <input type="date" id="postDate" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="postImage">Image URL (optional)</label>
+                                <input type="url" id="postImage" placeholder="https://example.com/image.jpg">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="postContent">Content *</label>
+                                <textarea id="postContent" required rows="10" placeholder="Write your blog post content here..."></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" onclick="hideAddForm()">Cancel</button>
+                                <button type="submit" class="btn-primary">
+                                    <span id="saveButtonText">Save Post</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Blog Management List -->
+                <div class="blog-management" id="blogManagement">
+                    <div class="management-header">
+                        <h4>Manage Posts (<span id="postCount">0</span>)</h4>
+                        <div class="search-box">
+                            <input type="text" id="searchPosts" placeholder="Search posts..." onkeyup="searchPosts()">
+                        </div>
+                    </div>
+                    <div class="blog-list" id="blogList">
+                        <!-- Blog management items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Carousel Section -->
+        <section class="featured-section">
+            <div class="container">
+                <h3 class="section-title">Latest Posts</h3>
+                <div class="carousel-container">
+                    <button class="carousel-btn prev-btn" onclick="previousSlide()">‹</button>
+                    <div class="carousel" id="featuredCarousel">
+                        <!-- Featured posts will be loaded here -->
+                    </div>
+                    <button class="carousel-btn next-btn" onclick="nextSlide()">›</button>
+                </div>
+                <div class="carousel-dots" id="carouselDots"></div>
+            </div>
+        </section>
+
+        <!-- All Blogs Grid Section -->
+        <section id="blogs" class="blogs-section">
+            <div class="container">
+                <h3 class="section-title">All Blog Posts</h3>
+                <div class="blogs-grid" id="blogsGrid">
+                    <!-- All blog posts will be loaded here -->
+                </div>
+                <div class="loading" id="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Loading blogs...</p>
+                </div>
+                <div class="no-blogs" id="noBlogs" style="display: none;">
+                    <p>No blog posts available at the moment. Please check back later!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 Popel. A beautiful blog platform with built-in content management.</p>
+                <p>Built with ❤️ for the modern web.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
